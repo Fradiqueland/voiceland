@@ -4,3 +4,4 @@
 89706602b1bcdbb60ea658fa612f0df5757111170b3dce8cc6f1b2531b650f7e  Voiceland-Windows-x64-Portable.zip
 5444e370a98928d988023049ca3404c5941aad82245e62e4767c9f6314e4f3cf  Voiceland-Windows-x64-Setup.exe
 0ff04287d65c8db6b7aa15362c3ad393daf1c68c59ddd44e562bff17c8eb7f87  Voiceland-macOS-Universal.zip
+7e69a7229d1874226ea7d5f7c7eadc0132e09f07802252e6041acb456ef2346b  Voiceland-Windows-x64-Setup.zip
