@@ -54,3 +54,14 @@ Voiceland downloads models separately. Their terms vary by component and voice. 
 - Speech and translation use [faster-whisper](https://github.com/SYSTRAN/faster-whisper), [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx), [Argos](https://github.com/argosopentech/argospm-index) and [CTranslate2](https://github.com/OpenNMT/CTranslate2). See the [full component list](Guia-PT.md#componentes-e-licenças) and the model cards in your installation.
 - Speech synthesis and voice conversion use [Piper](https://github.com/OHF-Voice/piper1-gpl), [Kokoro](https://huggingface.co/hexgrad/Kokoro-82M), [Chatterbox](../app/static/Chatterbox-LICENSE.txt) and [OpenVoice](https://github.com/myshell-ai/OpenVoice).
 - Bundled notices cover [DM Sans](../app/static/OFL.txt), [Noto](../app/static/fonts/LICENSE-Noto.txt), [social icons](../app/static/icons/LICENSE.md) and [ICU numeral data](../app/static/numerals-LICENSE.txt).
+
+## Publishing stable downloads
+
+The public download links use `https://raw.githubusercontent.com/Fradiqueland/voiceland/refs/heads/latest/` plus the unchanged filename. Hosting on GitHub means no package upload to the website is required. Use a temporary redirect (HTTP 302) from your own domain. GitHub may cache downloads for a few minutes.
+
+1. Prepare the four desktop packages and two guides listed in [the verification script](../packaging/sync_downloads.py). Keep their filenames unchanged. In a clean directory containing just those six files, run `sha256sum Voiceland-* > SHA256SUMS.txt` under Linux.
+2. Push those seven files as ordinary files at the root of a new `downloads/vX.Y.Z` branch, with no other files. Replace `vX.Y.Z` with the exact release tag. Keep each versioned branch as a snapshot. Do not put binaries on main.
+3. Publish the matching stable GitHub Release from the source commit with that tag and mark it as latest. A tag push alone does not publish a release. For releases created by another workflow with the default GITHUB_TOKEN, explicitly dispatch the sync workflow.
+4. Check [Update stable downloads](https://github.com/Fradiqueland/voiceland/actions/workflows/stable-downloads.yml). It checks GitHub's latest stable release, validates all six hashes and advances the entire download branch together. Incomplete builds leave the previous downloads in place. If needed, use **Run workflow** on main after correcting the build, or run `python3 packaging/sync_downloads.py` from the official clone with Git and GitHub CLI authenticated.
+
+Use version-specific URLs for historical release notes. The permanent links are intended for the website, README and other places where readers expect the newest release.

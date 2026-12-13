@@ -4,7 +4,7 @@
   <a href="#download"><b>Download</b></a> &nbsp; · &nbsp;
   <a href="#your-first-dub">Quick start</a> &nbsp; · &nbsp;
   <a href="docs/Guia-PT.md">Português</a> &nbsp; · &nbsp;
-  <a href="https://raw.githubusercontent.com/Fradiqueland/voiceland/6218dfc5d13f40d0da4f4c80c42fbf726f27f093/Voiceland-Tutorial.pdf">PDF in 10 languages</a> &nbsp; · &nbsp;
+  <a href="https://raw.githubusercontent.com/Fradiqueland/voiceland/refs/heads/latest/Voiceland-Tutorial.pdf">PDF in 10 languages</a> &nbsp; · &nbsp;
   <a href="docs/Development.md">From source</a>
 </p>
 
@@ -12,18 +12,18 @@
 
 ## Download
 
-Choose your platform below. These links download files directly from the [versioned build branch](https://github.com/Fradiqueland/voiceland/tree/downloads/v1.2.22).
+Choose your platform below. These links download files directly from the [latest stable build](https://github.com/Fradiqueland/voiceland/tree/latest).
 
-| Voiceland 1.2.22 | Package | Getting started |
+| Platform | Package | Getting started |
 | :--- | :--- | :--- |
-| **Windows** | [Download installer ↗](https://raw.githubusercontent.com/Fradiqueland/voiceland/6218dfc5d13f40d0da4f4c80c42fbf726f27f093/Voiceland-Windows-x64-Setup.exe) | Windows 10 or 11, x64. Run setup and wait for the downloads to finish. |
-| **Windows Portable** | [Download ZIP ↗](https://raw.githubusercontent.com/Fradiqueland/voiceland/6218dfc5d13f40d0da4f4c80c42fbf726f27f093/Voiceland-Windows-x64-Portable.zip) | Extract the whole folder, then open `Voiceland.exe`. Keep the Data folder with it. |
-| **Linux** | [Download tar.gz ↗](https://raw.githubusercontent.com/Fradiqueland/voiceland/6218dfc5d13f40d0da4f4c80c42fbf726f27f093/Voiceland-Linux-x86_64.tar.gz) | x86-64, glibc 2.34+, curl and a desktop session. Extract and run `./Voiceland.sh`. |
-| **Mac Universal** | [Download ZIP ↗](https://raw.githubusercontent.com/Fradiqueland/voiceland/6218dfc5d13f40d0da4f4c80c42fbf726f27f093/Voiceland-macOS-Universal.zip) | Intel and Apple silicon, macOS 14+. Move the app to Applications and open it. |
+| **Windows** | [Download installer ↗](https://raw.githubusercontent.com/Fradiqueland/voiceland/refs/heads/latest/Voiceland-Windows-x64-Setup.exe) | Windows 10 or 11, x64. Run setup and wait for the downloads to finish. |
+| **Windows Portable** | [Download ZIP ↗](https://raw.githubusercontent.com/Fradiqueland/voiceland/refs/heads/latest/Voiceland-Windows-x64-Portable.zip) | Extract the whole folder, then open `Voiceland.exe`. Keep the Data folder with it. |
+| **Linux** | [Download tar.gz ↗](https://raw.githubusercontent.com/Fradiqueland/voiceland/refs/heads/latest/Voiceland-Linux-x86_64.tar.gz) | x86-64, glibc 2.34+, curl and a desktop session. Extract and run `./Voiceland.sh`. |
+| **Mac Universal** | [Download ZIP ↗](https://raw.githubusercontent.com/Fradiqueland/voiceland/refs/heads/latest/Voiceland-macOS-Universal.zip) | Intel and Apple silicon, macOS 14+. Move the app to Applications and open it. |
 
-**First launch** requires internet for the runtime, dependencies and AI models. Allow at least 10 GB of free storage. High fidelity works best with 16 GB of RAM or more. The packages are unsigned and the Mac build is not notarized. Check the [SHA-256 hashes](https://raw.githubusercontent.com/Fradiqueland/voiceland/6218dfc5d13f40d0da4f4c80c42fbf726f27f093/SHA256SUMS.txt) before installing.
+**First launch** requires internet for the runtime, dependencies and AI models. Allow at least 10 GB of free storage. High fidelity works best with 16 GB of RAM or more. The packages are unsigned and the Mac build is not notarized. Check the [SHA-256 hashes](https://raw.githubusercontent.com/Fradiqueland/voiceland/refs/heads/latest/SHA256SUMS.txt) before installing.
 
-[Release notes](https://github.com/Fradiqueland/voiceland/releases/tag/v1.2.22) · [Individual guides and SRT examples](https://raw.githubusercontent.com/Fradiqueland/voiceland/6218dfc5d13f40d0da4f4c80c42fbf726f27f093/Voiceland-Guides-10-Languages.zip)
+[Release notes](https://github.com/Fradiqueland/voiceland/releases/latest) · [Individual guides and SRT examples](https://raw.githubusercontent.com/Fradiqueland/voiceland/refs/heads/latest/Voiceland-Guides-10-Languages.zip)
 
 ## Your first dub
 

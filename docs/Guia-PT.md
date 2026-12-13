@@ -1,6 +1,6 @@
 # Voiceland 1.2.22
 
-[← Página inicial](../README.md) · [Transferências](https://github.com/Fradiqueland/voiceland/releases/tag/v1.2.22) · [Manual ilustrado em 10 idiomas](https://raw.githubusercontent.com/Fradiqueland/voiceland/6218dfc5d13f40d0da4f4c80c42fbf726f27f093/Voiceland-Tutorial.pdf)
+[← Página inicial](../README.md) · [Transferências](https://github.com/Fradiqueland/voiceland/releases/latest) · [Manual ilustrado em 10 idiomas](https://raw.githubusercontent.com/Fradiqueland/voiceland/refs/heads/latest/Voiceland-Tutorial.pdf)
 
 Aplicação de ambiente de trabalho para traduzir ficheiros e gravações. Criado por Antonio Fradique. A janela usa Qt. A análise, a tradução, a distinção dos intervenientes e a síntese correm no computador, com processamento local.
 
@@ -190,7 +190,7 @@ Para importar áudio, vídeo ou texto, usa **Abrir ficheiro** no ecrã inicial. 
 
 Ao fechar, as novas cópias temporárias das importações são apagadas se o original ainda existir e a cópia não tiver sido alterada. O áudio apenas gerado em memória é libertado. Por defeito, **Guardar** mantém os ficheiros. Para incluir os ficheiros antigos e as exportações, abre a seta junto de **Ficheiros guardados** e escolhe **Enviar ficheiros de trabalho para a Reciclagem ao sair**. Confirma uma vez por instalação. Guarda noutro local o que pretendes manter. Esta opção só afeta os formatos de trabalho diretamente nas duas primeiras pastas. Não percorre subpastas e ignora ZIP, perfis e atalhos. Se a Reciclagem não estiver disponível, esses ficheiros permanecem na pasta.
 
-O conteúdo dos ficheiros não é enviado para serviços de tradução. Uma vez configurado, o processamento funciona offline. Os links do menu abrem o navegador do sistema apenas quando os selecionas. O [tutorial](https://raw.githubusercontent.com/Fradiqueland/voiceland/6218dfc5d13f40d0da4f4c80c42fbf726f27f093/Voiceland-Tutorial.pdf) também está disponível no GitHub.
+O conteúdo dos ficheiros não é enviado para serviços de tradução. Uma vez configurado, o processamento funciona offline. Os links do menu abrem o navegador do sistema apenas quando os selecionas. O [tutorial](https://raw.githubusercontent.com/Fradiqueland/voiceland/refs/heads/latest/Voiceland-Tutorial.pdf) também está disponível no GitHub.
 
 ## Componentes e licenças
 
