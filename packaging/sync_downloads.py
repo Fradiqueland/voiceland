@@ -5,13 +5,18 @@ Only immutable snapshots in downloads/vX.Y.Z matching GitHub's latest
 release are eligible. No checkout or execution of the binaries is needed.
 """
 import hashlib
+import io
 import re
 import subprocess
+import time
+import zipfile
 from pathlib import Path
 
 REPO = "Fradiqueland/voiceland"
+INSTALLER = "Voiceland-Windows-x64-Setup.exe"
+ARCHIVE = INSTALLER.removesuffix(".exe") + ".zip"
 FILES = {
-    "Voiceland-Windows-x64-Setup.exe",
+    INSTALLER,
     "Voiceland-Windows-x64-Portable.zip",
     "Voiceland-Linux-x86_64.tar.gz",
     "Voiceland-macOS-Universal.zip",
@@ -20,8 +25,8 @@ FILES = {
 }
 
 
-def git(*args):
-    return subprocess.check_output(["git", *args])
+def git(*args, data=None):
+    return subprocess.check_output(["git", *args], input=data)
 
 
 def release():
@@ -50,6 +55,31 @@ def verify(commit):
         print(f"Verified {name}")
 
 
+def download_tree(source):
+    """Add the installer ZIP to latest without changing the release snapshot."""
+    installer = git("show", f"{source}:{INSTALLER}")
+    # Reuse the snapshot timestamp so reruns produce the same archive.
+    timestamp = int(git("show", "-s", "--format=%ct", source))
+    info = zipfile.ZipInfo(INSTALLER, time.gmtime(timestamp)[:6])
+    info.create_system = 0  # Windows
+    info.external_attr = 0x20  # ordinary archive file
+    buffer = io.BytesIO()
+    with zipfile.ZipFile(buffer, "w") as archive:
+        archive.writestr(info, installer, compress_type=zipfile.ZIP_DEFLATED)
+    with zipfile.ZipFile(buffer) as archive:
+        if archive.namelist() != [INSTALLER] or archive.read(INSTALLER) != installer:
+            raise SystemExit("Installer ZIP verification failed")
+    package = buffer.getvalue()
+    manifest = git("show", f"{source}:SHA256SUMS.txt").rstrip(b"\r\n")
+    manifest += f"\n{hashlib.sha256(package).hexdigest()}  {ARCHIVE}\n".encode("ascii")
+    entries = [line for line in git("ls-tree", source).splitlines(keepends=True)
+               if not line.endswith(b"\tSHA256SUMS.txt\n")]
+    for name, payload in ((ARCHIVE, package), ("SHA256SUMS.txt", manifest)):
+        blob = git("hash-object", "-w", "--stdin", data=payload).decode().strip()
+        entries.append(f"100644 blob {blob}\t{name}\n".encode("ascii"))
+    return git("mktree", data=b"".join(entries)).decode().strip()
+
+
 def main():
     if not Path(".git").exists():
         raise SystemExit("Run in the repository root")
@@ -64,7 +94,7 @@ def main():
                git("ls-remote", "--refs", "origin", ref, channel).decode().splitlines()}
     source, current = commits[ref], commits[channel]
     verify(source)
-    tree = git("rev-parse", source + "^{tree}").decode().strip()
+    tree = download_tree(source)
     if tree == git("rev-parse", current + "^{tree}").decode().strip():
         print(f"Downloads already match {tag}")
         return

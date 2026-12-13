@@ -16,7 +16,7 @@ Choose your platform below. These links download files directly from the [latest
 
 | Platform | Package | Getting started |
 | :--- | :--- | :--- |
-| **Windows** | [Download installer ↗](https://raw.githubusercontent.com/Fradiqueland/voiceland/refs/heads/latest/Voiceland-Windows-x64-Setup.exe) | Windows 10 or 11, x64. Run setup and wait for the downloads to finish. |
+| **Windows** | [Installer ZIP ↗](https://raw.githubusercontent.com/Fradiqueland/voiceland/refs/heads/latest/Voiceland-Windows-x64-Setup.zip) · [EXE ↗](https://raw.githubusercontent.com/Fradiqueland/voiceland/refs/heads/latest/Voiceland-Windows-x64-Setup.exe) | Windows 10 or 11, x64. If you chose the ZIP, extract it first. Run `Voiceland-Windows-x64-Setup.exe`. |
 | **Windows Portable** | [Download ZIP ↗](https://raw.githubusercontent.com/Fradiqueland/voiceland/refs/heads/latest/Voiceland-Windows-x64-Portable.zip) | Extract the whole folder, then open `Voiceland.exe`. Keep the Data folder with it. |
 | **Linux** | [Download tar.gz ↗](https://raw.githubusercontent.com/Fradiqueland/voiceland/refs/heads/latest/Voiceland-Linux-x86_64.tar.gz) | x86-64, glibc 2.34+, curl and a desktop session. Extract and run `./Voiceland.sh`. |
 | **Mac Universal** | [Download ZIP ↗](https://raw.githubusercontent.com/Fradiqueland/voiceland/refs/heads/latest/Voiceland-macOS-Universal.zip) | Intel and Apple silicon, macOS 14+. Move the app to Applications and open it. |

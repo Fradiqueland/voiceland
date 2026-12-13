@@ -64,4 +64,6 @@ The public download links use `https://raw.githubusercontent.com/Fradiqueland/vo
 3. Publish the matching stable GitHub Release from the source commit with that tag and mark it as latest. A tag push alone does not publish a release. For releases created by another workflow with the default GITHUB_TOKEN, explicitly dispatch the sync workflow.
 4. Check [Update stable downloads](https://github.com/Fradiqueland/voiceland/actions/workflows/stable-downloads.yml). It checks GitHub's latest stable release, validates all six hashes and advances the entire download branch together. Incomplete builds leave the previous downloads in place. If needed, use **Run workflow** on main after correcting the build, or run `python3 packaging/sync_downloads.py` from the official clone with Git and GitHub CLI authenticated.
 
+The sync script automatically creates `Voiceland-Windows-x64-Setup.zip` from the verified installer, checks the extracted EXE byte for byte and adds the ZIP checksum to `latest/SHA256SUMS.txt`. Keep this generated ZIP out of the versioned snapshot. The portable ZIP is a separate build.
+
 Use version-specific URLs for historical release notes. The permanent links are intended for the website, README and other places where readers expect the newest release.
