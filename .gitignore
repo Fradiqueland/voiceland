@@ -1,0 +1,43 @@
+# Local runtimes, caches and downloads
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.cache/
+cache/
+models/
+Data/
+Runtime/
+packages-*/
+*.onnx
+*.onnx.data
+*.partial
+uv
+uv.exe
+.env
+.env.*
+# User-created files
+voice-profiles/
+Uploads/
+Generated audio/
+Cloned voices/
+*.wav
+!app/static/conversa.wav
+*.mp3
+*.flac
+*.m4a
+*.ogg
+*.mp4
+*.webm
+*.srt
+!examples/*.srt
+# Distribution output and OS metadata
+*.zip
+*.exe
+*.tar.gz
+*.pdf
+build/
+dist/
+.DS_Store
+Thumbs.db

@@ -1,0 +1,81 @@
+QWidget {font-size:14px; font-family:"DM Sans","Noto Sans Devanagari","Noto Sans Bengali","Noto Sans Arabic","Noto Sans CJK SC"; color:#242039; background:transparent}
+QDialog,QMessageBox,QFrame#sidebar,QFrame#card,QComboBox,QTableWidget,QComboBox QAbstractItemView{background:white}
+QWidget#window,QFrame#workspace{background:#f6f5fd}
+QFrame#sidebar{border-right:1px solid #e3e1ef}
+QFrame#card{border:1px solid #e1deee;border-radius:20px}
+QFrame#drop{background:#faf9ff;border:2px dashed #c9bcfb;border-radius:14px}
+QLabel#brand{font-size:27px;font-weight:800;letter-spacing:-1px}
+QLabel#title{font-size:40px;font-weight:750;letter-spacing:-1px}
+QLabel#name{font-size:20px;font-weight:700}
+QLabel#heading{font-size:24px;font-weight:700}
+QLabel#bold{font-weight:650}
+QLabel#muted{color:#696680}
+QLabel#status{color:#6541c5;font-weight:600}
+QComboBox,QPushButton{border:1px solid #ddd9ed;border-radius:10px;padding:10px 13px;background:white;font-weight:600}
+QComboBox{padding-right:22px}
+QComboBox::drop-down{border:none;width:24px}
+QPushButton:hover,QComboBox:hover{border-color:#8062f1;color:#6240ca}
+QPushButton#primary{background:#6842e9;border-color:#6842e9;color:white;font-weight:700;padding:12px 17px}
+QPushButton#primary:hover{background:#5030c6}
+QPushButton#link{border:none;color:#613ed3;padding:5px}
+QPushButton#social{background:#f1eefc;padding:5px;border:none}
+QPushButton#social:hover,QPushButton#link:hover{background:#e8e1ff}
+QPushButton#tint{color:#5d36cb;background:#eeeaff;border:none;font-size:13px;padding:11px 6px}
+QFrame#sidebar QPushButton#primary{padding:9px 13px}
+QFrame#sidebar QComboBox{padding-top:7px;padding-bottom:7px}
+QFrame#sidebar QPushButton#tint,QPushButton#versions{font-size:13px;padding:7px 6px;color:#5d36cb;background:#eeeaff;border:none}
+QPushButton#versions::menu-indicator{image:url(:ASSETS:/down.svg);width:14px;height:14px;subcontrol-position:center right;right:9px}
+QFrame#sidebar QPushButton#tint:hover,QPushButton#versions:hover,QPushButton#versions:pressed,QPushButton#tint:hover{background:#e4dcff}
+QPushButton:disabled,QPushButton#primary:disabled{background:#eeedf6;color:#9691ac;border-color:#e8e5f4}
+QProgressBar::chunk{background:#7959f8}
+QHeaderView::section{border:none;background:#ece9f9;padding:9px 3px;font-weight:600}
+QTableWidget{border:1px solid #dfdced;gridline-color:#ebe9f4;alternate-background-color:#fbfaff;selection-background-color:#eeeaff;selection-color:#302957}
+QTableWidget::item{padding:5px}
+QTableWidget QLineEdit{background:white;color:#1b1532}
+QComboBox::down-arrow{image:url(:ASSETS:/down.svg);width:14px;height:14px}
+QCheckBox {spacing:9px;padding:4px 0}
+QCheckBox::indicator {width:17px;height:17px;background:#fff;border:1px solid #8e84b0;border-radius:4px}
+QCheckBox::indicator:checked {background:#6842e9;border-color:#6842e9;image:url(:ASSETS:/check.svg)}
+QRadioButton{spacing:8px;padding:4px 0}
+QRadioButton::indicator{width:14px;height:14px;border:2px solid #b2a7df;border-radius:9px;background:white}
+QRadioButton::indicator:checked{border-color:#6944e9;background:qradialgradient(cx:.5,cy:.5,radius:.5,fx:.5,fy:.5,stop:0 #6944e9,stop:.63 #6944e9,stop:.70 white,stop:1 white)}
+QRadioButton:checked{font-weight:700;color:#5833c7}
+QTabWidget#voiceTabs::pane{background:white;border:0}
+QTabBar::tab{color:#696680;background:#f6f5fd;padding:9px 18px;border-bottom:2px solid #e8e1ff}
+QTabBar::tab:selected{color:#5833c7;font-weight:700;background:white;border-color:#6944e9}
+
+QLabel#resultHeading{font-size:34px;font-weight:750;letter-spacing:-0.6px}
+QLabel#resultNext{font-size:17px;color:#686380}
+QPushButton#resultAction,QPushButton#listenAction{border:1px solid #e0dcf1;border-radius:16px;background:white;padding:0}
+QPushButton#resultAction:hover,QPushButton#resultAction:focus{border:2px solid #957afa;background:#fcfbff}
+QPushButton#resultAction:pressed{background:#eee9ff}
+QPushButton#listenAction{background:#6842e9;border-color:#6842e9}
+QPushButton#listenAction:hover,QPushButton#listenAction:focus{background:#5830d3;border:2px solid #4822b8}
+QPushButton#listenAction:pressed{background:#4822b8}
+QLabel#actionMark{background:#f0ecff;border-radius:12px}
+QLabel#actionTitle{font-size:16px;font-weight:650}
+QPushButton#listenAction QLabel#actionTitle{color:white}
+QPushButton#listenAction QLabel#actionMark{background:white}
+QMenu{background-color:#fff;color:#242039;border:1px solid #ddd9ed;padding:5px}
+QMenu::item{background-color:#fff;color:#242039;border-radius:6px;padding:7px 25px}
+QMenu::item:selected:enabled{background-color:#eeeaff;color:#5932c8}
+QMenu::item:disabled{background-color:#fff;color:#78738b}
+QMenu::separator{height:1px;background-color:#e3e1ef;margin:4px 8px}
+QMenu#resultFormats::item{padding:8px 15px}
+QComboBox#processing{combobox-popup:0;font-size:13px;font-weight:600;background:#f8f6ff;padding:7px 22px 7px 9px}
+QComboBox#processing QAbstractItemView{font-size:13px;background:white;selection-background-color:#eeeaff;selection-color:#5932c8}
+QComboBox#processing QAbstractItemView::item{padding:7px 8px}
+QComboBox#processing QAbstractItemView::item:disabled{color:#858197}
+QLabel#device{font-size:13px;color:#40385e;font-weight:600}
+QLabel#deviceState{font-size:13px;color:#5932c8}
+
+QPushButton#theme{border:0;border-radius:10px;padding:4px;background:#eeeaff}
+QPushButton#theme:hover{background:#e2d9ff}
+QPlainTextEdit{border:1px solid #d5cfed;border-radius:10px;padding:12px;background:#faf9ff;font-size:16px}
+QPlainTextEdit:focus,QDoubleSpinBox:focus{border-color:#8062f1}
+QDoubleSpinBox{background:white;border:1px solid #ddd9ed;border-radius:8px;padding:6px 8px;font-weight:600}
+QLineEdit#profileName{border:1px solid #d5cfed;border-radius:10px;padding:10px;background:white}
+QTextBrowser{background:white;border:1px solid #ddd9ed;border-radius:10px;padding:14px;font-size:16px}
+QPushButton#filesMenu{padding:7px 0;background:#eeeaff;border:none;border-radius:9px}
+QPushButton#filesMenu::menu-indicator{image:url(:ASSETS:/down.svg);width:14px;height:14px;subcontrol-position:center}
+QPushButton#filesMenu:hover{background:#e4dcff}

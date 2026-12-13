@@ -1,0 +1,14 @@
+ctranslate2>=4.9.2,<5
+faster-whisper>=1.2.1,<2
+numpy>=2.5.5,<3
+packaging>=24,<27
+onnxruntime>=1.23.2,<2
+piper-tts>=1.9.1,<2
+sacremoses>=0.2,<0.3
+sentencepiece>=0.2.2,<0.3
+subword-nmt>=0.3.8,<0.4
+sherpa-onnx>=2.0.4,<3
+av>=19.0.2,<20
+PySide6-Essentials>=6.12.1,<7
+miniaudio>=1.73,<2
+tokenizers>=0.21,<1
