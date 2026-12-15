@@ -266,6 +266,13 @@ def analyse(audio, src, dst, duration=None):
         g['translation']=' '.join(next(translated) for _ in parts)
     return dict(duration=duration,src=info.language,dst=dst,segments=groups)
 
+class _DiiVoice(PiperVoice):
+    def phonemize(self,text):
+        sentences=super().phonemize(text)
+        if not (self.config.phoneme_id_map or {}).get('ɹ') or '[[' in text:
+            return sentences
+        return [european.dii_clusters(phones) for phones in sentences]
+
 @lru_cache(maxsize=4)
 def load_voice(key):
     path = ROOT/'voices'/f'{key}.onnx'
@@ -273,7 +280,8 @@ def load_voice(key):
     opts.intra_op_num_threads=3
     opts.inter_op_num_threads=1
     config = PiperConfig.from_dict(json.loads(Path(str(path)+'.json').read_text()))
-    return PiperVoice(session=ort.InferenceSession(str(path),sess_options=opts,providers=['CPUExecutionProvider']),config=config)
+    voice_type=_DiiVoice if key=='pt2' else PiperVoice
+    return voice_type(session=ort.InferenceSession(str(path),sess_options=opts,providers=['CPUExecutionProvider']),config=config)
 
 def natural_voices(lang):
     # A regional choice always starts with its native pair, never a mixed
@@ -441,11 +449,11 @@ def speak(text, lang, voice, length_scale=None):
         model=load_voice(key)
         scale=model.config.length_scale*(length_scale or 1.)
         config=SynthesisConfig(length_scale=scale, speaker_id=(15 if female else 9) if lang=='bn' else (1 if key=='es2' else None))
-        if key in ('pt','pt2'):
-            # Both models are trained with eSpeak 'pt' (European Portuguese).
-            # Reduce jitter in phoneme lengths and slow the faster native reader.
-            config=SynthesisConfig(length_scale=scale*(1.06 if key=='pt2' else 1.16),
-                                   noise_scale=.43,noise_w_scale=.22)
+        if key=='pt2':
+            # Give short consonants room before the 40 ms voice conversion step.
+            config=SynthesisConfig(length_scale=scale*1.14,noise_scale=.46,noise_w_scale=.12)
+        elif key=='pt':
+            config=SynthesisConfig(length_scale=scale*1.16,noise_scale=.43,noise_w_scale=.22)
         parts=[c.audio_float_array for line in textwrap.wrap(text,210) for c in model.synthesize(line,config)]
         pitch=1.
         if lang in ('id','zh') and not female:pitch=.81

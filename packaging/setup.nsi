@@ -31,7 +31,7 @@ Section
   FileClose $0
   WriteUninstaller "$INSTDIR\Desinstalar.exe"
   WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\Voiceland" "DisplayName" "Voiceland"
-  WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\Voiceland" "DisplayVersion" "1.2.22"
+  WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\Voiceland" "DisplayVersion" "1.2.23"
   WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\Voiceland" "UninstallString" '"$INSTDIR\Desinstalar.exe"'
   DetailPrint "A verificar dependencias e modelos..."
   ExecWait '"$SYSDIR\cmd.exe" /d /c Voiceland.cmd --install' $1

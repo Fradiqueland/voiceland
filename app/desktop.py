@@ -397,6 +397,8 @@ class Worker(QThread):
 class Window(QWidget):
     def __init__(self,data,updater=None):
         super().__init__()
+        self.release=self.deferred_version=None
+        self.restart_requested=self.restart_dismissed=False
         self.updater=updater
         self.plan=None
         self.updated=False
@@ -415,7 +417,8 @@ class Window(QWidget):
         self.references=engine.voice_pack.load(self.uploads)|engine.voice_pack.load(self.profiles_dir)
         self.lang=self.settings.read_text().strip() if self.settings.is_file() else 'en'
         if self.lang not in LANGUAGES:self.lang='en'
-        self.setWindowTitle('Voiceland')
+        version=getattr(updater,'VERSION',None)
+        self.setWindowTitle('Voiceland '+version if isinstance(version,str) else 'Voiceland')
         self.setWindowIcon(QIcon(str(ASSETS/'logo.svg')))
         self.setObjectName('window')
         self.resize(1140,min(770,self.screen().availableGeometry().height()-38))
@@ -445,36 +448,56 @@ class Window(QWidget):
         self.build()
 
         if updater is not None:
-            self.results=SimpleQueue()
+            self.update_results=SimpleQueue()
             self.probe_timer=QTimer(self)
             self.probe_timer.timeout.connect(self.poll_updates)
-            self.probe_timer.start(250)
-            Thread(target=self.check_updates,args=(updater,self.results),daemon=True).start()
+            self.pending_probes=set()
+            self.begin_probe('components',updater.probe_updates)
+            if isinstance(getattr(updater,'VERSION',None),str):
+                self.begin_probe('app',updater.probe_application)
+                self.release_timer=QTimer(self)
+                self.release_timer.timeout.connect(lambda:self.begin_probe('app',updater.probe_application))
+                self.release_timer.start(6*3600*1000)
+
+    def begin_probe(self,kind,probe):
+        if kind in self.pending_probes or self.updated or self.installing:return
+        self.pending_probes.add(kind)
+        self.probe_timer.start(250)
+        Thread(target=self.check_updates,args=(kind,probe,self.update_results),daemon=True).start()
 
     @staticmethod
-    def check_updates(updater,results):
+    def check_updates(kind,probe,results):
         try:
-            results.put(updater.probe_updates())
+            result=probe()
         except Exception as exc:
             print("Update check unavailable:",type(exc).__name__,flush=True)
-            results.put(None)
+            result=None
+        results.put((kind,result))
 
     def poll_updates(self):
-        try:
-            self.plan=self.results.get_nowait()
-        except Empty:
-            return
-        self.probe_timer.stop()
+        if self.installing:return
+        while self.pending_probes:
+            try:kind,result=self.update_results.get_nowait()
+            except Empty:break
+            self.pending_probes.discard(kind)
+            if self.updated:continue
+            if kind=='components':self.plan=result
+            elif result and result.version!=self.deferred_version:self.release=result
+        if not self.pending_probes:self.probe_timer.stop()
         self.refresh_notice()
 
     def refresh_notice(self):
-        self.notice.setVisible(bool(self.plan or self.updated))
-        self.update_button.setVisible(bool(self.plan))
+        restart=self.updated and hasattr(self.updater,'restart')
+        self.notice.setVisible(not self.restart_dismissed and bool(self.release or self.plan or self.updated))
+        self.update_button.setVisible(bool(self.release or self.plan or restart))
         self.update_button.setEnabled(not self.capture and not self.installing)
+        self.update_button.setText(self.t['restart_now' if restart else 'app_update' if self.release else 'update'])
         self.defer_button.setText('×' if self.updated else self.t['later'])
-        self.change_list.setVisible(bool(self.plan))
+        self.change_list.setVisible(bool(self.plan and not self.release))
         if self.updated:
             self.update_label.setText(self.t['restart'])
+        elif self.release:
+            self.update_label.setText(self.t['app_available'].format(version=self.release.version))
         elif self.plan:
             self.update_label.setText(self.t['available'])
             self.change_list.clear()
@@ -483,21 +506,35 @@ class Window(QWidget):
             self.change_list.setToolTip('\n'.join(self.plan[3]))
 
     def dismiss_notice(self):
-        self.plan=None
-        self.updated=False
-        self.refresh_notice()
+        if self.updated:self.restart_dismissed=True
+        if self.release:
+            self.deferred_version=self.release.version
+            self.release=None
+        else:self.plan=None
+        self.notice.hide()
+        if self.plan:self.refresh_notice()
 
     def install_updates(self):
-        if self.capture or self.worker or not self.plan:
+        if self.capture or self.worker or self.installing:return
+        if self.updated:
+            if self.job or self.audio is not None or self.cues or self.plain_text is not None:
+                buttons=QMessageBox.StandardButton
+                if QMessageBox.question(self,'Voiceland',self.t['restart_confirm'],
+                                         buttons.Yes|buttons.No,buttons.No)!=buttons.Yes:return
+            self.restart_requested=True
+            if not self.close():self.restart_requested=False
             return
-        plan=self.plan
+        release,plan=self.release,self.plan
+        if not release and not plan:return
         self.installing=True
         def ready(_):
-            self.plan=None
+            self.release=self.plan=None
             self.updated=True
             self.refresh_notice()
-        self.background(lambda:self.updater.apply_updates(plan),ready)
-        self.status.setText(self.t['updating'])
+        if release:
+            self.background(lambda:self.updater.apply_application(release),ready,stage='app_updating')
+        else:
+            self.background(lambda:self.updater.apply_updates(plan),ready)
 
     def refresh_acceleration(self):
         state,device=acceleration.status()
@@ -676,14 +713,14 @@ class Window(QWidget):
         content,self.main=panel('workspace',28)
         self.layout_root.addWidget(content,1)
         self.notice,note=panel('card',10)
-        self.update_label=label('','bold')
+        self.update_label=label('','bold',True)
         self.change_list=QComboBox()
         self.change_list.setSizeAdjustPolicy(QComboBox.SizeAdjustPolicy.AdjustToMinimumContentsLengthWithIcon)
         self.change_list.setMinimumContentsLength(18)
         self.update_button=btn(self.t['update'],self.install_updates,'primary')
         self.defer_button=btn(self.t['later'],self.dismiss_notice,'link')
-        note.addLayout(row(self.update_label,self.defer_button))
-        note.addLayout(row(self.change_list,self.update_button))
+        note.addLayout(row(self.update_label,None,self.update_button,self.defer_button))
+        note.addWidget(self.change_list)
         self.main.addWidget(self.notice)
         self.refresh_notice()
         self.table=self.results=None
@@ -823,9 +860,9 @@ class Window(QWidget):
     def progress_changed(self,stage,done,total):
         if not self.worker:return
         message=self.t[stage]
-        self.bar.advance(message,done,total,counts=stage not in ('saving','copying'))
+        self.bar.advance(message,done,total,counts=stage not in ('saving','copying','app_updating'))
         if self.active_preview:
-            self.active_preview.bar.advance(message,done,total,counts=stage not in ('saving','copying'))
+            self.active_preview.bar.advance(message,done,total,counts=stage not in ('saving','copying','app_updating'))
 
     def completed(self,result,err):
         self.worker.wait()

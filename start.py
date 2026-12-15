@@ -21,10 +21,13 @@ if sys.stderr is None:
     sys.stderr=open(os.devnull,'w')
 if sys.stdout is None:
     sys.stdout=sys.stderr
-UV=ROOT/('uv.exe' if os.name=='nt' else 'uv')
+BOOT=globals().get('_launcher',ROOT)
+os.environ['VOICELAND_BOOT_DIR']=str(BOOT)
+UV=BOOT/('uv.exe' if os.name=='nt' else 'uv')
 LOCK=DATA/'dependencies.txt'
 MARK=DATA/'ready'
-VERSION='1.2.22'
+VERSION='1.2.23'
+ACTIVE=DATA/'active' if ROOT==BOOT else ROOT/'active'
 os.environ['VOICELAND_MODELS']=str(DATA/'models')
 os.environ['HF_HOME']=str(DATA/'cache'/'huggingface')
 os.environ['HF_HUB_OFFLINE']='1'
@@ -58,12 +61,12 @@ def inform(current,desired):
     return bool(changes or missing)
 
 def packages():
-    return DATA/(DATA/'active').read_text(encoding='ascii').strip() if (DATA/'active').exists() else DATA/'Packages'
+    return DATA/ACTIVE.read_text(encoding='ascii').strip() if ACTIVE.exists() else DATA/'Packages'
 
-def resolve(timeout=120):
+def resolve(timeout=120,root=ROOT):
     raw = subprocess.check_output(
         [str(UV),'--no-config','pip','compile','--python',RUNTIME,
-         '--only-binary=:all:','--no-header','--no-annotate','--upgrade',str(ROOT/'requirements.txt')],
+         '--only-binary=:all:','--no-header','--no-annotate','--upgrade',str(root/'requirements.txt')],
         creationflags=NO_CONSOLE, text=True, timeout=timeout, stderr=subprocess.PIPE,
         env={**os.environ,'UV_HTTP_RETRIES':'1','UV_HTTP_TIMEOUT':'10'})
     desired = dict(line.strip().split('==',1) for line in raw.splitlines() if '==' in line)
@@ -71,7 +74,7 @@ def resolve(timeout=120):
         raise RuntimeError('No Qt runtime resolved.')
     return raw, desired
 
-def activate(raw,desired):
+def prepare_packages(raw,desired):
     # Keep the running application's files intact until the next launch.
     target=DATA/('packages-'+hashlib.sha256(raw.encode()).hexdigest()[:12])
     LOCK.write_text(raw,encoding='utf-8')
@@ -80,11 +83,65 @@ def activate(raw,desired):
                     '-r',str(LOCK)],creationflags=NO_CONSOLE,check=True)
     if desired.items() - installed(target).items():
         raise RuntimeError('Incomplete installation')
-    subprocess.run([RUNTIME,'-c','import site,sys; site.addsitedir(sys.argv[1]); from app import desktop',str(target)],
-                   cwd=ROOT,creationflags=NO_CONSOLE,check=True)
-    temp=DATA/'active.tmp'
+    return target
+
+def smoke_test(root,base):
+    subprocess.run([RUNTIME,'-I','-B','-c',
+                    'import site,sys; site.addsitedir(sys.argv[1]); sys.path.insert(0,sys.argv[2]); '
+                    'from app import desktop, releases; import start, setup_models',
+                    str(base),str(root)],cwd=root,creationflags=NO_CONSOLE,check=True,timeout=120)
+
+def activate(raw,desired):
+    target=prepare_packages(raw,desired)
+    smoke_test(ROOT,target)
+    temp=ACTIVE.with_suffix('.tmp')
     temp.write_text(target.name,encoding='ascii')
-    temp.replace(DATA/'active')
+    temp.replace(ACTIVE)
+
+def probe_application():
+    from app import releases
+    return releases.probe(VERSION)
+
+def validate_application(root):
+    base=packages()
+    if (root/'requirements.txt').read_bytes()!=(ROOT/'requirements.txt').read_bytes():
+        raw,desired=resolve(root=root)
+        if desired.items()-installed(base).items():
+            base=prepare_packages(raw,desired)
+    smoke_test(root,base)
+    (root/'active').write_text(base.name,encoding='ascii')
+
+def apply_application(release):
+    from app import releases
+    releases.install(DATA,VERSION,release,validate_application)
+
+def restart():
+    subprocess.Popen([sys.executable,'-E','-s','-B','-X','utf8',str(BOOT/'start.py')],
+                     cwd=BOOT,creationflags=NO_CONSOLE,
+                     env={**os.environ,'VOICELAND_HOME':str(DATA)})
+
+def selected_start():
+    # Keep the original launcher (including macOS bundle and portable Data).
+    if ROOT!=BOOT:return None
+    folder=DATA/'releases'
+    try:
+        name=(folder/'current').read_text('ascii').strip()
+        match=re.fullmatch(r'([0-9]{1,6}(?:\.[0-9]{1,6}){2})-[a-z0-9_]{8,32}',name)
+        if match and tuple(map(int,match[1].split('.')))>tuple(map(int,VERSION.split('.'))):
+            target=folder/name
+            if (target/'active').is_file() and (target/'start.py').is_file():
+                return target/'start.py'
+    except (OSError,ValueError):
+        pass
+    return None
+
+def launch():
+    entry=selected_start()
+    if entry is None:return main()
+    import runpy
+    os.environ['VOICELAND_HOME']=str(DATA)
+    sys.path.insert(0,str(entry.parent))
+    runpy.run_path(str(entry),run_name='__main__',init_globals={'_launcher':BOOT})
 
 def probe_updates():
     """Resolve without writing packages or changing the active installation."""
@@ -160,16 +217,18 @@ def main():
     if '--install' in sys.argv:return
     site.addsitedir(str(packages()))
     from app.desktop import create
-    app,window=create(DATA,updater=sys.modules[__name__])
+    app,window=create(DATA,updater=None if '--test' in sys.argv else sys.modules[__name__])
     if '--test' in sys.argv:
         app.processEvents()
         print('Voiceland desktop OK',window.lang,window.size())
         window.close()
         return
-    sys.exit(app.exec())
+    code=app.exec()
+    if window.restart_requested:restart()
+    sys.exit(code)
 
 if __name__=='__main__':
-    try:main()
+    try:launch()
     except Exception:
         traceback.print_exc()
         if os.name=='nt' and Path(sys.executable).name.lower()=='pythonw.exe':

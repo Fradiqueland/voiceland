@@ -1287,6 +1287,9 @@ class VoicelandTest(unittest.TestCase):
             accel.calibrate(force=True)
             self.assertEqual(accel.status(),('failed','CUDA'))
             self.assertEqual(bench.call_count,3)
+            accel.configure(data)
+            self.assertEqual(accel.status(),('pending','CUDA'))
+            self.assertEqual(bench.call_count,3)
 
     def test_gpu_decode_fallback(self):
         import tempfile
@@ -1313,6 +1316,20 @@ class VoicelandTest(unittest.TestCase):
             np.testing.assert_array_equal(accel.decode(inputs,cpu),original)
             self.assertEqual(run.call_count,2)
             self.assertEqual(cpu.call_count,2)
+            # A temporary worker failure must not permanently disable CUDA.
+            accel.configure(Path(d))
+            self.assertEqual(accel.status(),('pending','CUDA'))
+            accel.set_preference('cpu')
+            accel.configure(Path(d))
+            accel.decode(inputs,cpu)
+            self.assertEqual(run.call_count,2)
+            self.assertEqual(cpu.call_count,3)
+            accel.set_preference('auto')
+            run.side_effect=[accelerated]
+            np.testing.assert_array_equal(accel.decode(inputs,cpu),accelerated)
+            self.assertEqual(accel.status(),('gpu','CUDA'))
+            self.assertEqual(run.call_count,3)
+            self.assertEqual(cpu.call_count,3)
 
     def test_gpu_calibration_steps(self):
         import tempfile
@@ -1781,6 +1798,132 @@ class VoicelandTest(unittest.TestCase):
             self.assertEqual('acquired',out.strip())
             self.assertEqual(0,child.returncode)
 
+    def test_application_update_banner(self):
+        import time,tempfile
+        from app import desktop as ui
+        from unittest.mock import Mock,patch
+        api=Mock(VERSION='1.2.23')
+        api.probe_application.return_value=release=SimpleNamespace(version='1.2.24')
+        api.probe_updates.side_effect=TimeoutError
+        with tempfile.TemporaryDirectory() as d:
+            app,w=ui.create(Path(d),api)
+            try:
+                # A language change or results page must not overwrite the queue.
+                w.language.setCurrentIndex(w.language.findData('pt'))
+                for _ in range(200):
+                    app.processEvents()
+                    if not w.probe_timer.isActive():break
+                    time.sleep(.01)
+                self.assertIs(w.release,release)
+                self.assertTrue(w.notice.isVisible())
+                self.assertEqual(w.update_button.text(),'Atualizar Voiceland')
+                self.assertIn('1.2.24',w.update_label.text())
+                api.apply_application.assert_not_called()
+                with patch.object(w,'warn') as warn:
+                    api.apply_application.side_effect=OSError()
+                    w.update_button.click()
+                    self.wait_save(w)
+                    warn.assert_called_once()
+                    self.assertIs(w.release,release)
+                    api.apply_application.side_effect=None
+                    w.update_button.click()
+                    self.wait_save(w)
+                    api.apply_application.assert_called_with(release)
+                    self.assertTrue(w.updated)
+                    self.assertEqual(w.update_button.text(),'Reiniciar agora')
+                w.plain_text='Save this first'
+                with patch.object(ui.QMessageBox,'question',return_value=ui.QMessageBox.StandardButton.No):
+                    w.update_button.click()
+                    self.assertFalse(w.restart_requested)
+                w.plain_text=None
+                w.update_button.click()
+                self.assertTrue(w.restart_requested)
+            finally:w.close()
+
+    def test_application_defer_and_components(self):
+        import time,tempfile
+        from app import desktop as ui
+        from unittest.mock import Mock
+        api=Mock(VERSION='1.2.23')
+        api.probe_application.return_value=SimpleNamespace(version='1.3.0')
+        api.probe_updates.return_value=(None,None,None,['component'])
+        with tempfile.TemporaryDirectory() as d:
+            app,w=ui.create(Path(d),api)
+            try:
+                for _ in range(100):
+                    app.processEvents()
+                    if not w.probe_timer.isActive():break
+                    time.sleep(.01)
+                self.assertIsNotNone(w.release)
+                w.defer_button.click()
+                self.assertIsNone(w.release)
+                self.assertEqual(w.change_list.currentText(),'component')
+                w.defer_button.click()
+                self.assertFalse(w.notice.isVisible())
+                api.apply_application.assert_not_called()
+                api.apply_updates.assert_not_called()
+            finally:w.close()
+
+    def test_application_manifest(self):
+        from app import releases
+        import json
+        from unittest.mock import patch
+        manifest=dict(format=1,version='1.10.0',commit='a'*40,sha256='b'*64,size=100)
+        def probe(current,**kw):
+            with patch.object(releases,'_get',return_value=io.BytesIO(json.dumps(manifest|kw).encode())):
+                return releases.probe(current)
+        self.assertEqual(probe('1.9.9').version,'1.10.0')
+        self.assertIsNone(probe('1.10.0'))
+        self.assertIsNone(probe('2.0.0'))
+        for invalid in [dict(commit='../../bad'),dict(size=-1),dict(sha256=''),dict(version='2.0.0-beta')]:
+            with self.assertRaises(ValueError):probe('1.0.0',**invalid)
+
+    def test_application_staging(self):
+        from app import releases
+        from app.progress import tracking
+        import tempfile,zipfile,hashlib
+        from unittest.mock import patch,Mock
+        def payload(extra=None):
+            buf=io.BytesIO()
+            with zipfile.ZipFile(buf,'w') as archive:
+                for name in releases.REQUIRED:
+                    archive.writestr(name,"VERSION='1.2.24'" if name=='start.py' else '')
+                if extra:archive.writestr(extra,'invalid')
+            return buf.getvalue()
+        with tempfile.TemporaryDirectory() as d:
+            home=Path(d)
+            root=home/'releases'
+            root.mkdir()
+            pointer=root/'current'
+            pointer.write_text('1.2.22-previous')
+            old=(home/'voice-profiles')
+            old.mkdir()
+            (old/'keep').write_text('recording')
+            package=payload()
+            release=releases.Release('1.2.24','f'*40,hashlib.sha256(package).hexdigest(),len(package))
+            validation=Mock()
+            def install(data):
+                with patch.object(releases,'_get',return_value=io.BytesIO(data)):
+                    releases.install(home,'1.2.23',release,validation)
+            for bad in (package[:-1],b'x'+package[1:],package+b'x'):
+                with self.assertRaises(ValueError):install(bad)
+            validation.assert_not_called()
+            for name in ('app/../../escape','/absolute','app/C:drive','app/CON.py','app/..\\escape','Data/active'):
+                target=Path(tempfile.mkdtemp(dir=d))
+                with self.assertRaises(ValueError):releases.unpack(payload(name),target,release.version)
+            validation.side_effect=RuntimeError()
+            with self.assertRaises(RuntimeError):install(package)
+            self.assertEqual(pointer.read_text(),'1.2.22-previous')
+            validation.side_effect=lambda root:(root/'active').write_text('packages')
+            steps=[]
+            with tracking(lambda stage,n,total:steps.append(n)):install(package)
+            self.assertEqual(steps,sorted(steps))
+            self.assertEqual(steps[-1],100)
+            self.assertTrue((root/pointer.read_text()/'app/desktop.py').is_file())
+            self.assertEqual((old/'keep').read_text(),'recording')
+            install(package)
+            self.assertEqual(validation.call_count,2)
+
     def test_update_prompt(self):
         import os, tempfile, time
         from unittest.mock import Mock
@@ -2225,6 +2368,30 @@ class VoicelandTest(unittest.TestCase):
                     synth.assert_called_with(spoken_preview(variant),variant,voice)
             self.assertEqual(synth.call_count,6)
             self.assertEqual(engine.demo.cache_info().currsize,4)
+
+    def test_european_r_clusters(self):
+        from app.european import dii_clusters
+        for consonant in 'pbtdkɡgf':
+            for stress in ('','ˈ','ˌ'):
+                phones=list(consonant+'ɾ'+stress+'ɐ')
+                self.assertEqual(dii_clusters(phones),list(consonant+'ɹ'+stress+'ɐ'))
+                self.assertEqual(phones[1],'ɾ')
+        for other in ('kˈaɾʊ','kˈaʁʊ','ʁˈuɐ','mˈaɾ','tˈɛʁɐ','ɾ','ɡɾ','bɾˈ','k ɾa','pɾ.'):
+            self.assertEqual(dii_clusters(list(other)),list(other))
+        # A multi-codepoint phone must remain one unit.
+        self.assertEqual(dii_clusters(['eɪ','ɾ','ʊ']),['eɪ','ɾ','ʊ'])
+
+    def test_european_r_models(self):
+        phrase='O primeiro fotograma. Três grupos de crianças a brincar na praça.'
+        dii=engine.load_voice('pt2')
+        tugao=engine.load_voice('pt')
+        def phones(voice):
+            return ' '.join(''.join(line) for line in voice.phonemize(phrase))
+        for onset in ('ɡ','p','t','k','b'):
+            self.assertIn(onset+'ɹ',phones(dii))
+            self.assertIn(onset+'ɾ',phones(tugao))
+        self.assertEqual(dii.phonemize('[[ɡɾˈɐ]]'),[list('ɡɾˈɐ')])
+        self.assertNotIsInstance(engine.load_voice('en'),engine._DiiVoice)
 
     def test_regional_audio(self):
         from unittest.mock import patch

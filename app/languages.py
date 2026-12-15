@@ -134,7 +134,12 @@ for line in TABLE.splitlines():
     for lang,value in zip(LANGUAGES,values,strict=True):
         MESSAGES[lang][key]=value
 
-UPDATE_TEXT = """update|Update|Atualizar|Actualizar|Mettre à jour|अपडेट करें|تحديث|更新|আপডেট করুন|Обновить|Perbarui
+UPDATE_TEXT = """app_available|Voiceland {version} is available|Voiceland {version} disponível|Voiceland {version} disponible|Voiceland {version} est disponible|Voiceland {version} उपलब्ध है|يتوفر Voiceland {version}|Voiceland {version} 已发布|Voiceland {version} উপলব্ধ|Доступна Voiceland {version}|Voiceland {version} tersedia
+app_update|Update Voiceland|Atualizar Voiceland|Actualizar Voiceland|Mettre à jour Voiceland|Voiceland अपडेट करें|تحديث Voiceland|更新 Voiceland|Voiceland আপডেট করুন|Обновить Voiceland|Perbarui Voiceland
+app_updating|Updating Voiceland…|A atualizar a Voiceland…|Actualizando Voiceland…|Mise à jour de Voiceland…|Voiceland अपडेट हो रहा है…|جارٍ تحديث Voiceland…|正在更新 Voiceland…|Voiceland আপডেট হচ্ছে…|Обновление Voiceland…|Memperbarui Voiceland…
+restart_now|Restart now|Reiniciar agora|Reiniciar ahora|Redémarrer|अभी पुनः शुरू करें|إعادة التشغيل الآن|立即重启|এখনই পুনরায় চালু করুন|Перезапустить|Mulai ulang
+restart_confirm|Restart Voiceland? Unsaved work will be lost.|Reiniciar a Voiceland? Vais perder o trabalho que ainda não guardaste.|¿Reiniciar Voiceland? Se perderán los cambios sin guardar.|Redémarrer Voiceland ? Le travail non enregistré sera perdu.|Voiceland पुनः शुरू करें? सहेजा न गया काम मिट जाएगा।|هل تريد إعادة تشغيل Voiceland؟ ستفقد العمل غير المحفوظ.|重启 Voiceland？未保存的工作将丢失。|Voiceland আবার চালু করবেন? অসংরক্ষিত কাজ হারিয়ে যাবে।|Перезапустить Voiceland? Несохранённые изменения будут потеряны.|Mulai ulang Voiceland? Pekerjaan yang belum disimpan akan hilang.
+update|Update|Atualizar|Actualizar|Mettre à jour|अपडेट करें|تحديث|更新|আপডেট করুন|Обновить|Perbarui
 later|Later|Mais tarde|Más tarde|Plus tard|बाद में|لاحقًا|稍后|পরে|Позже|Nanti
 available|Click Update to install compatible component updates.|Clica em Atualizar para instalar as novas versões compatíveis.|Pulsa Actualizar para instalar las nuevas versiones compatibles.|Cliquez sur Mettre à jour pour installer les versions compatibles.|संगत संस्करण स्थापित करने के लिए अपडेट करें पर क्लिक करें।|انقر على تحديث لتثبيت الإصدارات المتوافقة.|点击“更新”安装兼容的新版本。|সামঞ্জস্যপূর্ণ সংস্করণ ইনস্টল করতে আপডেট করুন ক্লিক করুন।|Нажмите «Обновить» для установки совместимых версий.|Klik Perbarui untuk memasang versi yang kompatibel.
 updating|Updating components…|A atualizar componentes…|Actualizando componentes…|Mise à jour des composants…|अपडेट हो रहा है…|جارٍ تحديث المكونات…|正在更新组件…|আপডেট হচ্ছে…|Обновление компонентов…|Memperbarui komponen…

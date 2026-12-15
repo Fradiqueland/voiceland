@@ -53,7 +53,7 @@ def _install():
     # Never overlay onnxruntime-gpu or DirectML onto the CPU environment.
     target=_runtime()
     target.parent.mkdir(parents=True,exist_ok=True)
-    uv=_ROOT/('uv.exe' if os.name=='nt' else 'uv')
+    uv=Path(os.environ.get('VOICELAND_BOOT_DIR',_ROOT))/('uv.exe' if os.name=='nt' else 'uv')
     with tempfile.TemporaryDirectory(dir=target.parent) as tmp:
         stage=Path(tmp)/'packages'
         subprocess.run([str(uv),'--no-config','--no-cache','pip','install','--only-binary=:all:',
@@ -108,7 +108,9 @@ def configure(data):
                 return
             _state='pending'
             cached=json.loads((_data/'acceleration.json').read_text(encoding='utf-8'))
-            if cached.get('identity')==_identity() and cached.get('state') in ('cpu','gpu','failed'):
+            # A failed job disables the GPU for this session only. On the next
+            # high-fidelity job after restart, benchmark again before using it.
+            if cached.get('identity')==_identity() and cached.get('state') in ('cpu','gpu'):
                 _state=cached['state']
         except (OSError,ValueError,TypeError,AttributeError,ImportError):
             pass

@@ -66,7 +66,14 @@ The interface and voice language are independent. Open a sample below to see how
 
 Audio also supports **Deutsch** and **Italiano**. Choose **PT-PT** or **PT-BR** for Portuguese output.
 
-## What changed in 1.2.22
+## What changed in 1.2.23
+
+- **Update Voiceland** from the banner when a new stable version is available. The app checks at launch and every six hours while open. Click **Restart now** after saving your work, or reopen it later. Component updates remain separate.
+- **Upgrading from 1.2.22 or earlier?** Install this version once from the [download table](#download). For Windows Portable, close the app and extract over the existing installation, keeping the Data folder.
+- A temporary GPU failure now triggers a fresh comparison on the next high-fidelity job after reopening. CPU mode still respects your choice.
+- European Portuguese speech has clearer consonant clusters in words such as *fotograma*, *três* and *brisa*. Check each voice before exporting.
+
+## Also available since 1.2.22
 
 - Click or drag the playback marker, even when paused. With the bar focused, use the arrow keys to move five seconds.
 - Switch between light and dark themes with the moon or sun next to the logo.
@@ -81,7 +88,7 @@ Audio also supports **Deutsch** and **Italiano**. Choose **PT-PT** or **PT-BR** 
 
 Only clone your own voice or voices you have permission to reproduce. Tell listeners when voices are synthetic. Profiles can contain a short recording and are stored locally without additional encryption. Keep them private.
 
-The app checks for dependency updates online at startup. Audio processing runs on the computer. Do not attach real recordings or voice profiles to [public issues](https://github.com/Fradiqueland/voiceland/issues).
+Voiceland checks GitHub for application updates and PyPI for component updates. Audio processing runs on the computer. Do not attach real recordings or voice profiles to [public issues](https://github.com/Fradiqueland/voiceland/issues).
 
 The software is free to download. Third-party components and voices have separate terms. Check the [model and asset notices](docs/Development.md#third-party-notices) before redistribution or commercial use.
 

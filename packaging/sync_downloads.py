@@ -6,6 +6,7 @@ release are eligible. No checkout or execution of the binaries is needed.
 """
 import hashlib
 import io
+import json
 import re
 import subprocess
 import time
@@ -15,7 +16,10 @@ from pathlib import Path
 REPO = "Fradiqueland/voiceland"
 INSTALLER = "Voiceland-Windows-x64-Setup.exe"
 ARCHIVE = INSTALLER.removesuffix(".exe") + ".zip"
+UPDATE = "Voiceland-Update.zip"
+FEED = "Voiceland-Update.json"
 FILES = {
+    UPDATE,
     INSTALLER,
     "Voiceland-Windows-x64-Portable.zip",
     "Voiceland-Linux-x86_64.tar.gz",
@@ -55,8 +59,25 @@ def verify(commit):
         print(f"Verified {name}")
 
 
-def download_tree(source):
+def download_tree(source,tag):
     """Add the installer ZIP to latest without changing the release snapshot."""
+    update = git("show", f"{source}:{UPDATE}")
+    version = tag.removeprefix('v')
+    with zipfile.ZipFile(io.BytesIO(update)) as z:
+        if f"VERSION='{version}'" not in z.read('start.py').decode().splitlines():
+            raise SystemExit('Mismatched application version')
+        if z.testzip() or 'app/releases.py' not in z.namelist():
+            raise SystemExit('Incomplete application archive')
+        portable = git("show", f"{source}:Voiceland-Windows-x64-Portable.zip")
+        with zipfile.ZipFile(io.BytesIO(portable)) as w:
+            expected = {p.removeprefix('Voiceland/') for p in w.namelist()
+                        if p.startswith('Voiceland/app/')}
+            expected.update(('start.py','setup_models.py','README.md','requirements.txt'))
+            if set(z.namelist()) != expected or any(
+                    z.read(name) != w.read('Voiceland/'+name) for name in expected):
+                raise SystemExit('Application update does not match the desktop build')
+    feed = json.dumps(dict(format=1,version=version,commit=source,size=len(update),
+                           sha256=hashlib.sha256(update).hexdigest()),sort_keys=True).encode()+b'\n'
     installer = git("show", f"{source}:{INSTALLER}")
     # Reuse the snapshot timestamp so reruns produce the same archive.
     timestamp = int(git("show", "-s", "--format=%ct", source))
@@ -72,9 +93,10 @@ def download_tree(source):
     package = buffer.getvalue()
     manifest = git("show", f"{source}:SHA256SUMS.txt").rstrip(b"\r\n")
     manifest += f"\n{hashlib.sha256(package).hexdigest()}  {ARCHIVE}\n".encode("ascii")
+    manifest += f"{hashlib.sha256(feed).hexdigest()}  {FEED}\n".encode("ascii")
     entries = [line for line in git("ls-tree", source).splitlines(keepends=True)
                if not line.endswith(b"\tSHA256SUMS.txt\n")]
-    for name, payload in ((ARCHIVE, package), ("SHA256SUMS.txt", manifest)):
+    for name, payload in ((ARCHIVE, package), (FEED,feed), ("SHA256SUMS.txt", manifest)):
         blob = git("hash-object", "-w", "--stdin", data=payload).decode().strip()
         entries.append(f"100644 blob {blob}\t{name}\n".encode("ascii"))
     return git("mktree", data=b"".join(entries)).decode().strip()
@@ -94,7 +116,7 @@ def main():
                git("ls-remote", "--refs", "origin", ref, channel).decode().splitlines()}
     source, current = commits[ref], commits[channel]
     verify(source)
-    tree = download_tree(source)
+    tree = download_tree(source,tag)
     if tree == git("rev-parse", current + "^{tree}").decode().strip():
         print(f"Downloads already match {tag}")
         return

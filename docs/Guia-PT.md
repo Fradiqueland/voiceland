@@ -1,4 +1,4 @@
-# Voiceland 1.2.22
+# Voiceland 1.2.23
 
 [← Página inicial](../README.md) · [Transferências](https://github.com/Fradiqueland/voiceland/releases/latest) · [Manual ilustrado em 10 idiomas](https://raw.githubusercontent.com/Fradiqueland/voiceland/refs/heads/latest/Voiceland-Tutorial.pdf)
 
@@ -26,6 +26,10 @@ Reserva pelo menos 10 GB livres. Para síntese de alta fidelidade recomenda-se 1
 Os pacotes não têm assinatura comercial nem notarização da Apple. Os sistemas podem mostrar avisos ou bloquear a abertura. Verifica a origem e os resumos SHA-256 antes de instalar. Não desatives as proteções do sistema.
 
 ## Atualizar
+
+A partir da versão 1.2.23, a Voiceland consulta o GitHub ao abrir e de seis em seis horas enquanto estiver aberta. Se ainda usas a 1.2.22 ou anterior, instala primeiro a nova versão. No Windows Portable, fecha a aplicação e extrai o ZIP sobre a pasta atual, mantendo a pasta Data.
+
+Quando aparecer uma nova versão, clica em **Atualizar Voiceland**. A barra acompanha a transferência e a validação. Guarda o trabalho antes de escolher **Reiniciar agora**. Podes também reabrir a aplicação mais tarde. A atualização mantém os modelos, as definições e as vozes clonadas. Se escolheres **Mais tarde**, o aviso volta no próximo arranque. A atualização da aplicação tem prioridade sobre o aviso de componentes.
 
 Ao abrir a aplicação, manualmente ou no arranque do sistema, a Voiceland procura em segundo plano novas versões compatíveis das bibliotecas privadas. A consulta utiliza o PyPI e não envia os teus ficheiros. Podes ignorar o aviso com **Mais tarde**. Para instalar, consulta a lista de versões, clica em **Atualizar** e reabre a aplicação quando terminar. O aviso volta no próximo arranque se adiares a atualização. A abertura sem internet continua disponível após a primeira configuração. A aplicação não ativa o arranque automático do Windows.
 
@@ -93,7 +97,7 @@ A versão instalada e a portátil guardam em separado a escolha de processamento
 
 Usa **Testar** para comparar os tempos de descodificação do mesmo trecho de demonstração após o aquecimento. A comparação mantém a tua escolha e guarda o resultado localmente. Os tempos medidos dizem respeito apenas à descodificação. A duração total depende também do texto, da voz e do processador. O teste não envia ficheiros, texto ou vozes para servidores.
 
-Se a GPU falhar durante a geração, a Voiceland avisa e repete essa etapa no CPU com a mesma voz e o mesmo modo de qualidade. Usa **Testar** para voltar a ativar uma placa que falhou.
+Se a GPU falhar durante a geração, a Voiceland avisa e repete essa etapa no CPU com a mesma voz e o mesmo modo de qualidade. Usa **Testar** para tentar de novo. Se voltares a abrir a aplicação depois de uma falha, o primeiro trabalho em alta fidelidade volta a testar a placa, exceto quando escolhes CPU.
 
 Durante a geração, a barra avança da esquerda para a direita. A percentagem mede o trabalho concluído e inclui etapas dentro de cada fala de alta fidelidade. Quando ainda não há um total conhecido, um indicador percorre a barra para a direita e o relógio mostra o tempo decorrido.
 
